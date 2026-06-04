@@ -355,7 +355,7 @@ if host_machine.system() == 'windows'
   }
 endif
 
-if host_machine.system() == 'windows' or have_dlopen_dlsym
+if (host_machine.system() == 'windows' or have_dlopen_dlsym) and host_machine.system() != 'emscripten'
   constructor_helper = shared_library('constructor-helper',
                                       'constructor-helper.c',
                                       dependencies: [libglib_dep],

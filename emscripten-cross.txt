@@ -1,0 +1,21 @@
+[binaries]
+c = '/usr/local/google/btrfs_mount/cast-testing/install/emscripten/emcc'
+cpp = '/usr/local/google/btrfs_mount/cast-testing/install/emscripten/em++'
+ar = '/usr/local/google/btrfs_mount/cast-testing/install/emscripten/emar'
+strip = '/usr/local/google/btrfs_mount/cast-testing/install/emscripten/emstrip'
+pkg-config = 'false'
+exe_wrapper = '/s/emr/emscripten-releases/node-v22.16.0-linux-x64/bin/node'
+
+[host_machine]
+system = 'emscripten'
+cpu_family = 'wasm32'
+cpu = 'wasm32'
+endian = 'little'
+
+[properties]
+# We might need to pass some default flags
+c_args = ['-pthread', '-Wno-c2y-extensions', '-Wno-format-pedantic', '-g', '-mreference-types', '-mgc']
+cpp_args = ['-pthread', '-Wno-c2y-extensions', '-Wno-format-pedantic', '-g', '-mreference-types', '-mgc']
+c_link_args = ['-pthread', '-g', '-mreference-types', '-mgc', '-sALLOW_MEMORY_GROWTH=1', '-sNODERAWFS=1']
+cpp_link_args = ['-pthread', '-g', '-mreference-types', '-mgc', '-sALLOW_MEMORY_GROWTH=1', '-sNODERAWFS=1']
+pkg_config_libdir = []

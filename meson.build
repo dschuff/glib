@@ -890,7 +890,7 @@ if host_system != 'windows' and cc.has_function('posix_memalign', prefix: '#incl
 endif
 
 # Check that posix_spawn() is usable; must use header
-if cc.has_function('posix_spawn', prefix : '#include <spawn.h>')
+if host_system != 'emscripten' and cc.has_function('posix_spawn', prefix : '#include <spawn.h>')
   glib_conf.set('HAVE_POSIX_SPAWN', 1)
 endif
 
@@ -1808,7 +1808,7 @@ g_sizet_compatibility = {
 # Do separate checks for gcc/clang (and ignore other compilers for now), since
 # we need to explicitly pass -Werror to the compilers.
 # FIXME: https://github.com/mesonbuild/meson/issues/5399
-if cc.get_id() == 'gcc' or cc.get_id() == 'clang'
+if cc.get_id() == 'gcc' or cc.get_id() == 'clang' or cc.get_id() == 'emscripten'
   foreach type_name, size_compatibility : g_sizet_compatibility
     g_sizet_compatibility += { type_name: size_compatibility and
       cc.compiles(
@@ -2159,10 +2159,25 @@ else
   if cc.has_header_symbol('pthread.h', 'pthread_cond_timedwait_relative_np')
     glib_conf.set('HAVE_PTHREAD_COND_TIMEDWAIT_RELATIVE_NP', 1)
   endif
-  if cc.has_header_symbol('pthread.h', 'pthread_getname_np', prefix : pthread_prefix)
+  if cc.links(pthread_prefix + '''
+              int main() {
+                char buf[16];
+                pthread_getname_np(pthread_self(), buf, 16);
+                return 0;
+              }''',
+              name : 'pthread_getname_np',
+              dependencies : thread_dep)
     glib_conf.set('HAVE_PTHREAD_GETNAME_NP', 1)
   endif
-  if cc.has_header_symbol('pthread.h', 'pthread_getaffinity_np', prefix : pthread_prefix)
+  if cc.links(pthread_prefix + '''
+              int main() {
+                cpu_set_t mask;
+                pthread_getaffinity_np(pthread_self(), sizeof(mask), &mask);
+                pthread_setaffinity_np(pthread_self(), sizeof(mask), &mask);
+                return 0;
+              }''',
+              name : 'pthread_getaffinity_np',
+              dependencies : thread_dep)
     glib_conf.set('HAVE_PTHREAD_GETAFFINITY_NP', 1)
   endif
 

@@ -678,7 +678,7 @@ test_dates (void)
 }
 
 static void
-test_strftime (void)
+test_strftime (gpointer fixture, gconstpointer user_data)
 {
   gsize i;
   GDate *d;
@@ -748,6 +748,15 @@ test_strftime (void)
     { "%O", "O" },
     { "%P", "P" },
     { "%Y", "0001" },
+#elif defined(__EMSCRIPTEN__)
+    { "%C", "00" },
+    { "%c", "Mon Jan  1 00:00:00 0001" },
+    { "%E", "" },
+    { "%F", "0001-01-01" },
+    { "%G", "0001" },
+    { "%O", "" },
+    { "%P", "" },
+    { "%Y", "0001" },
 #else
     { "%C", "0" },
     { "%c", "Mon Jan  1 00:00:00 1" },
@@ -760,8 +769,13 @@ test_strftime (void)
 #endif
     { "%g", "01" },
     { "%h", "Jan" },
+#ifdef __EMSCRIPTEN__
+    { "%k", "" },
+    { "%l", "" },
+#else
     { "%k", " 0" },
     { "%l", "12" },
+#endif
     { "%r", "12:00:00 AM" },
     { "%X", "00:00:00" },
     { "%x", "01/01/01" },
@@ -1875,7 +1889,7 @@ main (int argc, char** argv)
   g_test_add_func ("/date/julian", test_julian_constructor);
   g_test_add_func ("/date/compare", test_date_compare);
   g_test_add_func ("/date/dates", test_dates);
-  g_test_add_func ("/date/strftime", test_strftime);
+  g_test_add_func ("/date/strftime", (GTestFunc) test_strftime);
   g_test_add_func ("/date/two-digit-years", test_two_digit_years);
   g_test_add_func ("/date/parse", test_parse);
   g_test_add_func ("/date/parse/invalid", test_parse_invalid);

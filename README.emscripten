@@ -1,0 +1,86 @@
+# Building and Running GLib with Emscripten
+
+This document explains how to configure, build, and run tests for GLib targeted for Emscripten (WebAssembly).
+
+## Prerequisites
+
+You need the WebAssembly toolchain integration build environment set up, which includes:
+- Emscripten compiler (`emcc`, `em++`, `emar`)
+- NodeJS (used as the execution wrapper for tests)
+- Meson and Ninja build systems
+
+The configuration below assumes `emscripten-cross.txt` is located in the parent directory of GLib, or has been copied to the GLib root directory.
+
+## Configuration (Meson Setup)
+
+To configure the build directory, run the following command from the GLib repository root:
+
+```bash
+# If emscripten-cross.txt is in the parent directory:
+meson setup build-emscripten-jetski \
+  --cross-file ../emscripten-cross.txt \
+  -Ddefault_library=static \
+  -Dxattr=false \
+  -Dtests=true
+
+# If emscripten-cross.txt has been moved to the GLib root directory:
+meson setup build-emscripten-jetski \
+  --cross-file emscripten-cross.txt \
+  -Ddefault_library=static \
+  -Dxattr=false \
+  -Dtests=true
+```
+
+### Configuration Flags:
+- `--cross-file`: Specifies the cross-compilation definition file for Emscripten.
+- `-Ddefault_library=static`: Builds static libraries (recommended for Wasm).
+- `-Dxattr=false`: Disables extended attributes (not supported by Emscripten).
+- `-Dtests=true`: Enables building the GLib test suite.
+
+## Building
+
+To build GLib and all tests:
+
+```bash
+ninja -C build-emscripten-jetski
+```
+
+## Running Tests
+
+### Running the entire test suite via Meson
+
+```bash
+meson test -C build-emscripten-jetski
+```
+
+*Note: Many tests will fail with signature mismatch errors unless function pointer cast emulation is enabled in the compiler/linker flags.*
+
+### Running a specific test file directly using NodeJS
+
+You can run individual tests manually using NodeJS from the test build directory.
+
+1.  **Navigate to the test build directory**:
+    ```bash
+    cd build-emscripten-jetski/glib/tests
+    ```
+
+2.  **Run the test**:
+    For tests that do not require external data files (e.g., `date`):
+    ```bash
+    /usr/local/google/btrfs_mount/cast-testing/emscripten-releases/node-v22.16.0-linux-x64/bin/node date.js
+    ```
+
+    For tests that require data files (e.g., `fileutils`, `gdatetime`), you must set `G_TEST_SRCDIR` and `G_TEST_BUILDDIR` environment variables:
+    ```bash
+    G_TEST_SRCDIR=../../../glib/tests \
+    G_TEST_BUILDDIR=. \
+    /usr/local/google/btrfs_mount/cast-testing/emscripten-releases/node-v22.16.0-linux-x64/bin/node fileutils.js
+    ```
+
+3.  **Run a specific test case**:
+    You can use the `-p` flag to run only a specific test path:
+    ```bash
+    G_TEST_SRCDIR=../../../glib/tests \
+    G_TEST_BUILDDIR=. \
+    /usr/local/google/btrfs_mount/cast-testing/emscripten-releases/node-v22.16.0-linux-x64/bin/node fileutils.js -p /fileutils/read-link
+    ```

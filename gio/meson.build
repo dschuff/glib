@@ -49,16 +49,28 @@ if host_system != 'windows'
                            #include <netinet/in.h>
                            #include <arpa/nameser.h>
                         ''' + res_query_test
-  if not cc.links(res_query_test_full, name : 'res_query()')
-    if cc.links(res_query_test_full, args : '-lresolv', name : 'res_query() in -lresolv')
-      network_libs += [ cc.find_library('resolv') ]
-      network_args += [ '-lresolv' ]
-    elif cc.links(res_query_test, args : '-lbind', name : 'res_query() in -lbind')
-      network_libs += [ cc.find_library('bind') ]
-      network_args += [ '-lbind' ]
-    elif cc.links(res_query_test, args : '-lsocket', name : 'res_query() in -lsocket')
-      network_libs += [ cc.find_library('socket') ]
-      network_args += [ '-lsocket' ]
+  res_query_found = false
+  if cc.links(res_query_test_full, name : 'res_query()')
+    res_query_found = true
+  elif cc.links(res_query_test_full, args : '-lresolv', name : 'res_query() in -lresolv')
+    network_libs += [ cc.find_library('resolv') ]
+    network_args += [ '-lresolv' ]
+    res_query_found = true
+  elif cc.links(res_query_test, args : '-lbind', name : 'res_query() in -lbind')
+    network_libs += [ cc.find_library('bind') ]
+    network_args += [ '-lbind' ]
+    res_query_found = true
+  elif cc.links(res_query_test, args : '-lsocket', name : 'res_query() in -lsocket')
+    network_libs += [ cc.find_library('socket') ]
+    network_args += [ '-lsocket' ]
+    res_query_found = true
+  endif
+
+  if res_query_found
+    glib_conf.set('HAVE_RES_QUERY', 1)
+  else
+    if host_system == 'emscripten'
+      message('res_query() not found, disabling DNS record resolution')
     else
       error('Could not find res_query()')
     endif

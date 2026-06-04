@@ -1006,6 +1006,10 @@ g_unix_fd_query_path (int      fd,
   g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_NOSYS,
                "g_unix_fd_query_path() not supported on HURD");
   return NULL;
+#elif defined(__EMSCRIPTEN__)
+  g_set_error (error, G_FILE_ERROR, G_FILE_ERROR_NOSYS,
+               "g_unix_fd_query_path() not supported on Emscripten");
+  return NULL;
 #else
   #error "g_unix_fd_query_path() not supported on this platform"
 #endif

@@ -1394,6 +1394,7 @@ do_lookup_records (const gchar          *rrname,
   GList *records;
 
 #if defined(G_OS_UNIX)
+#if defined(HAVE_RES_NQUERY) || defined(HAVE_RES_QUERY)
   gint len = 512;
   gint herr;
   GByteArray *answer;
@@ -1428,7 +1429,7 @@ do_lookup_records (const gchar          *rrname,
       g_byte_array_set_size (answer, len * 2);
 #if defined(HAVE_RES_NQUERY)
       len = res_nquery (&res, rrname, C_IN, rrtype, answer->data, answer->len);
-#else
+#elif defined(HAVE_RES_QUERY)
       len = res_query (rrname, C_IN, rrtype, answer->data, answer->len);
 #endif
 
@@ -1457,6 +1458,11 @@ do_lookup_records (const gchar          *rrname,
 #endif
 
 #endif  /* HAVE_RES_NQUERY */
+#else /* !HAVE_RES_NQUERY && !HAVE_RES_QUERY */
+  g_set_error (error, G_RESOLVER_ERROR, G_RESOLVER_ERROR_INTERNAL,
+               _("Error resolving “%s”: DNS record resolution is not supported on this platform"), rrname);
+  records = NULL;
+#endif /* HAVE_RES_NQUERY || HAVE_RES_QUERY */
 
 #else
 

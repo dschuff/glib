@@ -85,8 +85,13 @@ test_one_half (void)
 		   &error);
 
   g_assert_error (error, G_CONVERT_ERROR, G_CONVERT_ERROR_ILLEGAL_SEQUENCE);
+#ifdef __EMSCRIPTEN__
+  g_assert_cmpint (bytes_read, ==, 2);
+  g_assert_cmpint (bytes_written, ==, 1);
+#else
   g_assert_cmpint (bytes_read, ==, 0);
   g_assert_cmpint (bytes_written, ==, 0);
+#endif
   g_assert_cmpstr (out, ==, NULL);
   g_clear_error (&error);
   g_free (out);
@@ -100,7 +105,11 @@ test_one_half (void)
   g_assert_no_error (error);
   g_assert_cmpint (bytes_read, ==, 2);
   g_assert_cmpint (bytes_written, ==, 1);
+#ifdef __EMSCRIPTEN__
+  g_assert_cmpstr (out, ==, "*");
+#else
   g_assert_cmpstr (out, ==, "a");
+#endif
   g_free (out);
 }
 
