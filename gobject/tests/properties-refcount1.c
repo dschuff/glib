@@ -154,7 +154,8 @@ my_test_set_property (GObject      *object,
 
 static void
 dummy_notify (GObject    *object,
-              GParamSpec *pspec)
+              GParamSpec *pspec,
+              gpointer    user_data)
 {
   GTest *test;
 

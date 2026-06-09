@@ -81,9 +81,16 @@ void
 g_queue_free_full (GQueue        *queue,
                   GDestroyNotify  free_func)
 {
-  g_queue_foreach (queue, (GFunc) free_func, NULL);
+  GList *list;
+  g_return_if_fail (queue != NULL);
+  g_return_if_fail (free_func != NULL);
+
+  for (list = queue->head; list; list = list->next)
+    free_func (list->data);
+
   g_queue_free (queue);
 }
+
 
 /**
  * g_queue_init:
@@ -140,10 +147,15 @@ g_queue_clear_full (GQueue          *queue,
   g_return_if_fail (queue != NULL);
 
   if (free_func != NULL)
-    g_queue_foreach (queue, (GFunc) free_func, NULL);
+    {
+      GList *list;
+      for (list = queue->head; list; list = list->next)
+        free_func (list->data);
+    }
 
   g_queue_clear (queue);
 }
+
 
 /**
  * g_queue_is_empty:

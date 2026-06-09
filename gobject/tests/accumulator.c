@@ -100,7 +100,8 @@ test_object_signal1_callback_after (TestObject *tobject,
 
 static gboolean
 test_object_signal2_callback_before (TestObject *tobject,
-                                     gint        param)
+                                     gint        param,
+                                     gpointer    data)
 {
   switch (param)
     {
@@ -132,7 +133,8 @@ test_object_real_signal2 (TestObject *tobject,
 
 static gboolean
 test_object_signal2_callback_after (TestObject *tobject,
-                                    gint        param)
+                                    gint        param,
+                                    gpointer    data)
 {
   switch (param)
     {

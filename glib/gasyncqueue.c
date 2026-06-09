@@ -182,7 +182,12 @@ g_async_queue_unref (GAsyncQueue *queue)
       g_mutex_clear (&queue->mutex);
       g_cond_clear (&queue->cond);
       if (queue->item_free_func)
-        g_queue_foreach (&queue->queue, (GFunc) queue->item_free_func, NULL);
+        {
+          GList *list;
+          for (list = queue->queue.head; list; list = list->next)
+            queue->item_free_func (list->data);
+        }
+
       g_queue_clear (&queue->queue);
       g_free (queue);
     }

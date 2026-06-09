@@ -44,7 +44,8 @@ static void my_badger_set_property (GObject      *object,
 				    GParamSpec   *pspec);
 
 static void my_badger_mama_notify (GObject    *object,
-				   GParamSpec *pspec);
+				   GParamSpec *pspec,
+				   gpointer    user_data);
 
 static void
 my_badger_class_init (MyBadgerClass * klass)
@@ -138,7 +139,8 @@ my_badger_set_property (GObject      *object,
 
 static void
 my_badger_mama_notify (GObject    *object,
-                       GParamSpec *pspec)
+                       GParamSpec *pspec,
+                       gpointer    user_data)
 {
   MyBadger *self;
 

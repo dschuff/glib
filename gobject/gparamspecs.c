@@ -1385,7 +1385,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecChar),	/* instance_size */
       16,			/* n_preallocs */
-      param_char_init,		/* instance_init */
+      (GInstanceInitFunc) param_char_init,		/* instance_init */
       G_TYPE_CHAR,		/* value_type */
       NULL,			/* finalize */
       param_char_set_default,	/* value_set_default */
@@ -1404,7 +1404,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecUChar), /* instance_size */
       16,                       /* n_preallocs */
-      param_uchar_init,         /* instance_init */
+      (GInstanceInitFunc) param_uchar_init,         /* instance_init */
       G_TYPE_UCHAR,		/* value_type */
       NULL,			/* finalize */
       param_uchar_set_default,	/* value_set_default */
@@ -1442,7 +1442,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecInt),   /* instance_size */
       16,                       /* n_preallocs */
-      param_int_init,           /* instance_init */
+      (GInstanceInitFunc) param_int_init,           /* instance_init */
       G_TYPE_INT,		/* value_type */
       NULL,			/* finalize */
       param_int_set_default,	/* value_set_default */
@@ -1461,7 +1461,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecUInt),  /* instance_size */
       16,                       /* n_preallocs */
-      param_uint_init,          /* instance_init */
+      (GInstanceInitFunc) param_uint_init,          /* instance_init */
       G_TYPE_UINT,		/* value_type */
       NULL,			/* finalize */
       param_uint_set_default,	/* value_set_default */
@@ -1480,7 +1480,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecLong),  /* instance_size */
       16,                       /* n_preallocs */
-      param_long_init,          /* instance_init */
+      (GInstanceInitFunc) param_long_init,          /* instance_init */
       G_TYPE_LONG,		/* value_type */
       NULL,			/* finalize */
       param_long_set_default,	/* value_set_default */
@@ -1499,7 +1499,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecULong), /* instance_size */
       16,                       /* n_preallocs */
-      param_ulong_init,         /* instance_init */
+      (GInstanceInitFunc) param_ulong_init,         /* instance_init */
       G_TYPE_ULONG,		/* value_type */
       NULL,			/* finalize */
       param_ulong_set_default,	/* value_set_default */
@@ -1518,7 +1518,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecInt64),  /* instance_size */
       16,                       /* n_preallocs */
-      param_int64_init,         /* instance_init */
+      (GInstanceInitFunc) param_int64_init,         /* instance_init */
       G_TYPE_INT64,		/* value_type */
       NULL,			/* finalize */
       param_int64_set_default,	/* value_set_default */
@@ -1537,7 +1537,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecUInt64), /* instance_size */
       16,                       /* n_preallocs */
-      param_uint64_init,        /* instance_init */
+      (GInstanceInitFunc) param_uint64_init,        /* instance_init */
       G_TYPE_UINT64,		/* value_type */
       NULL,			/* finalize */
       param_uint64_set_default,	/* value_set_default */
@@ -1556,7 +1556,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecUnichar), /* instance_size */
       16,                        /* n_preallocs */
-      param_unichar_init,	 /* instance_init */
+      (GInstanceInitFunc) param_unichar_init,	 /* instance_init */
       G_TYPE_UINT,		 /* value_type */
       NULL,			 /* finalize */
       param_unichar_set_default, /* value_set_default */
@@ -1575,7 +1575,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecEnum),  /* instance_size */
       16,                       /* n_preallocs */
-      param_enum_init,          /* instance_init */
+      (GInstanceInitFunc) param_enum_init,          /* instance_init */
       G_TYPE_ENUM,		/* value_type */
       param_enum_finalize,	/* finalize */
       param_enum_set_default,	/* value_set_default */
@@ -1594,7 +1594,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecFlags),	/* instance_size */
       16,			/* n_preallocs */
-      param_flags_init,		/* instance_init */
+      (GInstanceInitFunc) param_flags_init,		/* instance_init */
       G_TYPE_FLAGS,		/* value_type */
       param_flags_finalize,	/* finalize */
       param_flags_set_default,	/* value_set_default */
@@ -1613,7 +1613,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecFloat), /* instance_size */
       16,                       /* n_preallocs */
-      param_float_init,         /* instance_init */
+      (GInstanceInitFunc) param_float_init,         /* instance_init */
       G_TYPE_FLOAT,		/* value_type */
       NULL,			/* finalize */
       param_float_set_default,	/* value_set_default */
@@ -1632,7 +1632,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecDouble),	/* instance_size */
       16,				/* n_preallocs */
-      param_double_init,		/* instance_init */
+      (GInstanceInitFunc) param_double_init,		/* instance_init */
       G_TYPE_DOUBLE,			/* value_type */
       NULL,				/* finalize */
       param_double_set_default,		/* value_set_default */
@@ -1651,7 +1651,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecString),	/* instance_size */
       16,				/* n_preallocs */
-      param_string_init,		/* instance_init */
+      (GInstanceInitFunc) param_string_init,		/* instance_init */
       G_TYPE_STRING,			/* value_type */
       param_string_finalize,		/* finalize */
       param_string_set_default,		/* value_set_default */
@@ -1670,7 +1670,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecParam),	/* instance_size */
       16,			/* n_preallocs */
-      param_param_init,		/* instance_init */
+      (GInstanceInitFunc) param_param_init,		/* instance_init */
       G_TYPE_PARAM,		/* value_type */
       NULL,			/* finalize */
       param_param_set_default,	/* value_set_default */
@@ -1689,7 +1689,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecBoxed),	/* instance_size */
       4,			/* n_preallocs */
-      param_boxed_init,		/* instance_init */
+      (GInstanceInitFunc) param_boxed_init,		/* instance_init */
       G_TYPE_BOXED,		/* value_type */
       NULL,			/* finalize */
       param_boxed_set_default,	/* value_set_default */
@@ -1707,7 +1707,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecPointer),  /* instance_size */
       0,                           /* n_preallocs */
-      param_pointer_init,	   /* instance_init */
+      (GInstanceInitFunc) param_pointer_init,	   /* instance_init */
       G_TYPE_POINTER,  		   /* value_type */
       NULL,			   /* finalize */
       param_pointer_set_default,   /* value_set_default */
@@ -1725,7 +1725,7 @@ _g_param_spec_types_init (void)
     /* const */ GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecValueArray),	/* instance_size */
       0,				/* n_preallocs */
-      param_value_array_init,		/* instance_init */
+      (GInstanceInitFunc) param_value_array_init,		/* instance_init */
       0xdeadbeef,			/* value_type, assigned further down */
       param_value_array_finalize,	/* finalize */
       param_value_array_set_default,	/* value_set_default */
@@ -1744,7 +1744,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecObject), /* instance_size */
       16,                        /* n_preallocs */
-      param_object_init,	 /* instance_init */
+      (GInstanceInitFunc) param_object_init,	 /* instance_init */
       G_TYPE_OBJECT,		 /* value_type */
       NULL,			 /* finalize */
       param_object_set_default,	 /* value_set_default */
@@ -1763,7 +1763,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecOverride), /* instance_size */
       16,                        /* n_preallocs */
-      param_override_init,	 /* instance_init */
+      (GInstanceInitFunc) param_override_init,	 /* instance_init */
       G_TYPE_NONE,		 /* value_type */
       param_override_finalize,	 /* finalize */
       param_override_set_default, /* value_set_default */
@@ -1782,7 +1782,7 @@ _g_param_spec_types_init (void)
     GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecGType),	/* instance_size */
       0,			/* n_preallocs */
-      param_gtype_init,		/* instance_init */
+      (GInstanceInitFunc) param_gtype_init,		/* instance_init */
       0xdeadbeef,		/* value_type, assigned further down */
       NULL,			/* finalize */
       param_gtype_set_default,	/* value_set_default */
@@ -1802,7 +1802,7 @@ _g_param_spec_types_init (void)
     const GParamSpecTypeInfo pspec_info = {
       sizeof (GParamSpecVariant), /* instance_size */
       0,                          /* n_preallocs */
-      param_variant_init,         /* instance_init */
+      (GInstanceInitFunc) param_variant_init,         /* instance_init */
       G_TYPE_VARIANT,             /* value_type */
       param_variant_finalize,     /* finalize */
       param_variant_set_default,  /* value_set_default */

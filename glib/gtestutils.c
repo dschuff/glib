@@ -2828,8 +2828,13 @@ g_test_set_nonfatal_assertions (void)
  *
  * Since: 2.16
  */
+#undef g_test_add_func
+#undef g_test_add_data_func
+#undef g_test_add_data_func_full
+
 void
 g_test_add_func (const char *testpath,
+
                  GTestFunc   test_func)
 {
   g_return_if_fail (testpath != NULL);

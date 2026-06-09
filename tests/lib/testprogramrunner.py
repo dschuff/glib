@@ -67,24 +67,34 @@ class TestProgramRunner(unittest.TestCase):
         super().setUpClass()
         cls.assertTrue(cls.PROGRAM_NAME, "class PROGRAM_NAME must be set")
 
-        ext = ""
-        if cls.PROGRAM_TYPE == ProgramType.NATIVE and os.name == "nt":
-            ext = ".exe"
-
-        cls._program_name = f"{cls.PROGRAM_NAME}{ext}"
-
         if "_G_TEST_PROGRAM_RUNNER_PATH" in os.environ:
-            cls.__program = os.path.join(
-                os.environ["_G_TEST_PROGRAM_RUNNER_PATH"], cls._program_name
-            )
+            path = os.environ["_G_TEST_PROGRAM_RUNNER_PATH"]
         elif "G_TEST_BUILDDIR" in os.environ:
-            cls.__program = os.path.join(
-                os.environ["G_TEST_BUILDDIR"], cls._program_name
-            )
+            path = os.environ["G_TEST_BUILDDIR"]
         else:
-            cls.__program = os.path.join(os.path.dirname(__file__), cls._program_name)
-            if not os.path.exists(cls.__program):
-                cls.__program = shutil.which(cls._program_name)
+            path = os.path.dirname(__file__)
+
+        cls._program_name = cls.PROGRAM_NAME
+        if cls.PROGRAM_TYPE == ProgramType.NATIVE:
+            if os.name == "nt":
+                cls._program_name += ".exe"
+            elif os.path.exists(os.path.join(path, cls.PROGRAM_NAME + ".js")):
+                cls._program_name += ".js"
+
+        cls.__program = os.path.join(path, cls._program_name)
+        if not os.path.exists(cls.__program) and cls.PROGRAM_TYPE == ProgramType.NATIVE and os.name != "nt":
+            # fallback to shutil.which if it was not found in path
+            # but wait, shutil.which might not find it if it needs .js
+            # Actually, if we are here, path was probably default (dirname(__file__))
+            # and it wasn't found.
+            which_prog = shutil.which(cls.PROGRAM_NAME)
+            if which_prog:
+                cls.__program = which_prog
+            else:
+                which_prog_js = shutil.which(cls.PROGRAM_NAME + ".js")
+                if which_prog_js:
+                    cls.__program = which_prog_js
+
 
     def setUp(self):
         print(f"{self.PROGRAM_NAME}: {self.__program}")
@@ -105,7 +115,14 @@ class TestProgramRunner(unittest.TestCase):
         environment={},
         cwd=None,
     ) -> Result:
-        argv = [self.__program]
+        import shlex
+        wrapper = os.environ.get("MESON_EXE_WRAPPER", "")
+        if not wrapper and os.environ.get("G_TEST_EMSCRIPTEN") == "1":
+            wrapper = "node"
+        if wrapper and self.PROGRAM_TYPE == ProgramType.NATIVE:
+            argv = shlex.split(wrapper) + [self.__program]
+        else:
+            argv = [self.__program]
 
         argv.extend(*args)
 

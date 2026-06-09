@@ -391,7 +391,8 @@ struct _GParamSpecTypeInfo
   /* type system portion */
   guint16         instance_size;                               /* obligatory */
   guint16         n_preallocs;                                 /* optional */
-  void		(*instance_init)	(GParamSpec   *pspec); /* optional */
+  GInstanceInitFunc instance_init; /* optional */
+
 
   /* class portion */
   GType           value_type;				       /* obligatory */

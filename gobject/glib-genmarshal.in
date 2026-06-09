@@ -601,9 +601,37 @@ def generate_prototype(retval, params,
 
 
 # pylint: disable=too-many-statements, too-many-locals, too-many-branches
-def generate_body(retval, params, prefix, va_marshal=False):
+def generate_body(retval, params, prefix, va_marshal=False, wasm_compat=False):
     '''Generate a marshaller definition. If @va_marshal is True, the marshaller
     will use va_list and variadic arguments in place of a GValue array.'''
+
+    def format_typedef(prefix_str, args, has_data2):
+        pad = len(prefix_str)
+        res = [prefix_str + args[0] + ',']
+        for arg in args[1:-1]:
+            res.append(indent(arg + ',', level=pad))
+        if has_data2:
+            if len(args) > 1:
+                res.append(indent(args[-1] + ',', level=pad))
+            res.append(indent('gpointer data2);', level=pad))
+        else:
+            if len(args) > 1:
+                res.append(indent(args[-1] + ');', level=pad))
+            else:
+                res[0] = res[0][:-1] + ');'
+        return res
+
+    def format_call(prefix_call, args):
+        pad = len(prefix_call)
+        res = [prefix_call + args[0] + ',']
+        for arg in args[1:-1]:
+            res.append(indent(arg + ',', level=pad))
+        if len(args) > 1:
+            res.append(indent(args[-1] + ');', level=pad))
+        else:
+            res[0] = res[0][:-1] + ');'
+        return res
+
     retval_setter = OUT_ARGS[retval].get('setter', None)
     # If there's no return value then we can mark the retval argument as unused
     # and get a minor optimisation, as well as avoid a compiler warning
@@ -644,16 +672,17 @@ def generate_body(retval, params, prefix, va_marshal=False):
     # Generate the type of the marshaller function
     typedef_marshal = generate_marshaller_name('GMarshalFunc', retval, params)
 
-    typedef = '  typedef {ctype} (*{func_name}) ('.format(ctype=OUT_ARGS[retval]['ctype'],
-                                                          func_name=typedef_marshal)
-    pad = len(typedef)
-    typedef += 'gpointer data1,'
-    body += [typedef]
+    typedef_args = ['gpointer data1'] + ['{} arg{:d}'.format(IN_ARGS[x]['ctype'], idx + 1) for idx, x in enumerate(get_args)]
 
-    for idx, in_arg in enumerate(get_args):
-        body += [indent('{} arg{:d},'.format(IN_ARGS[in_arg]['ctype'], idx + 1), level=pad)]
+    body += format_typedef('  typedef {ctype} (*{func_name}) ('.format(ctype=OUT_ARGS[retval]['ctype'], func_name=typedef_marshal),
+                           typedef_args, True)
 
-    body += [indent('gpointer data2);', level=pad)]
+    if wasm_compat:
+        body += ['#ifdef __wasm__']
+        body += format_typedef('  typedef {ctype} (*{func_name}_NoData) ('.format(ctype=OUT_ARGS[retval]['ctype'], func_name=typedef_marshal),
+                               typedef_args, False)
+        body += ['#endif']
+
 
     # Variable declarations
     body += ['  GCClosure *cc = (GCClosure *) closure;']
@@ -725,23 +754,46 @@ def generate_body(retval, params, prefix, va_marshal=False):
     body += ['']
 
     # Marshal callback action
-    if retval_setter:
-        callback = ' {} callback ('.format(' v_return =')
-    else:
-        callback = '  callback ('
-
-    pad = len(callback)
-    body += [callback + 'data1,']
-
     if va_marshal:
-        for idx, arg in enumerate(get_args):
-            body += [indent('arg{:d},'.format(idx), level=pad)]
+        call_args_normal = ['data1'] + ['arg{:d}'.format(idx) for idx in range(len(get_args))] + ['data2']
+        call_args_nodata = ['data1'] + ['arg{:d}'.format(idx) for idx in range(len(get_args))]
     else:
-        for idx, arg in enumerate(get_args):
-            arg_getter = IN_ARGS[arg]['getter']
-            body += [indent('{} (param_values + {:d}),'.format(arg_getter, idx + 1), level=pad)]
+        call_args_normal = ['data1'] + ['{} (param_values + {:d})'.format(IN_ARGS[arg]['getter'], idx + 1) for idx, arg in enumerate(get_args)] + ['data2']
+        call_args_nodata = ['data1'] + ['{} (param_values + {:d})'.format(IN_ARGS[arg]['getter'], idx + 1) for idx, arg in enumerate(get_args)]
 
-    body += [indent('data2);', level=pad)]
+    if wasm_compat:
+        body += ['#ifdef __wasm__']
+        body += ['  if (marshal_data)']
+        body += ['    {']
+        if retval_setter:
+            prefix_call = '      v_return = (({}_NoData) callback) ('.format(typedef_marshal)
+        else:
+            prefix_call = '      (({}_NoData) callback) ('.format(typedef_marshal)
+        body += format_call(prefix_call, call_args_nodata)
+        body += ['    }']
+        body += ['  else']
+        body += ['    {']
+        if retval_setter:
+            prefix_call = '      v_return = callback ('
+        else:
+            prefix_call = '      callback ('
+        body += format_call(prefix_call, call_args_normal)
+        body += ['    }']
+        body += ['#else']
+        if retval_setter:
+            prefix_call = '  v_return = callback ('
+        else:
+            prefix_call = '  callback ('
+        body += format_call(prefix_call, call_args_normal)
+        body += ['#endif']
+    else:
+        if retval_setter:
+            prefix_call = '  v_return = callback ('
+        else:
+            prefix_call = '  callback ('
+        body += format_call(prefix_call, call_args_normal)
+
+
 
     if va_marshal:
         boxed_args = [x for x in get_args if IN_ARGS[x].get('box', None) is not None]
@@ -817,7 +869,8 @@ def generate_marshallers_body(outfile, retval, params,
                               prefix='g_cclosure_user_marshal',
                               include_prototype=True,
                               internal=False,
-                              include_va=False, source_location=None):
+                              include_va=False, source_location=None,
+                              wasm_compat=False):
     '''Generate a definition for a marshaller function, to be used in the source,
     with the given @retval, @params, and @prefix. An optional va_list marshaller
     for the same arguments is also generated. The generated buffer is written to
@@ -840,7 +893,7 @@ def generate_marshallers_body(outfile, retval, params,
         outfile.write('\n'.join(proto))
         outfile.write('\n')
 
-    body = generate_body(retval, params, prefix, False)
+    body = generate_body(retval, params, prefix, False, wasm_compat)
     outfile.write('\n'.join(body))
     outfile.write('\n\n')
 
@@ -859,7 +912,7 @@ def generate_marshallers_body(outfile, retval, params,
             outfile.write('\n'.join(proto))
             outfile.write('\n')
 
-        body = generate_body(retval, params, prefix, True)
+        body = generate_body(retval, params, prefix, True, wasm_compat)
         outfile.write('\n'.join(body))
         outfile.write('\n\n')
 
@@ -897,6 +950,10 @@ def parse_args():
     arg_parser.add_argument('--pragma-once',
                             action='store_true',
                             help='Use "pragma once" as the inclusion guard')
+    arg_parser.add_argument('--wasm-compat',
+                            action='store_true',
+                            dest='wasm_compat',
+                            help='Generate Wasm-compatible marshallers')
     arg_parser.add_argument('-D',
                             action='append',
                             dest='cpp_defines',
@@ -1060,7 +1117,8 @@ def generate(args):
                                               internal=args.internal,
                                               include_prototype=args.prototypes,
                                               include_va=args.valist_marshallers,
-                                              source_location=location)
+                                              source_location=location,
+                                              wasm_compat=args.wasm_compat)
                 if compatibility_mode and marshaller != raw_marshaller:
                     if args.verbose:
                         print_info('Generating alias for deprecated tokens')

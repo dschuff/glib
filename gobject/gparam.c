@@ -1510,7 +1510,8 @@ g_param_type_register_static (const gchar              *name,
 
   info.instance_size = pspec_info->instance_size;
   info.n_preallocs = pspec_info->n_preallocs;
-  info.instance_init = (GInstanceInitFunc) pspec_info->instance_init;
+  info.instance_init = pspec_info->instance_init;
+
   cinfo = g_new (ParamSpecClassInfo, 1);
   cinfo->value_type = pspec_info->value_type;
   cinfo->finalize = pspec_info->finalize;

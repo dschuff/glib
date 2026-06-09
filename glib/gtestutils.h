@@ -410,6 +410,15 @@ void    g_test_add_data_func_full       (const char     *testpath,
                                          GTestDataFunc   test_func,
                                          GDestroyNotify  data_free_func);
 
+#define g_test_add_func(testpath, test_func) \
+  g_test_add_vtable ((testpath), 0, NULL, NULL, (GTestFixtureFunc) (test_func), NULL)
+#define g_test_add_data_func(testpath, test_data, test_func) \
+  g_test_add_vtable ((testpath), 0, (test_data), NULL, (GTestFixtureFunc) (test_func), NULL)
+#define g_test_add_data_func_full(testpath, test_data, test_func, data_free_func) \
+  g_test_add_vtable ((testpath), 0, (test_data), NULL, (GTestFixtureFunc) (test_func), (GTestFixtureFunc) (data_free_func))
+
+
+
 /* tell about currently run test */
 GLIB_AVAILABLE_IN_2_68
 const char * g_test_get_path            (void);

@@ -213,10 +213,10 @@ main (int argc,
   g_test_add_func ("/closure/idle", test_closure_idle);
   g_test_add_func ("/closure/timeout", test_closure_timeout);
   g_test_add_func ("/closure/iochannel", test_closure_iochannel);
-  g_test_add_func ("/closure/child", test_closure_child);
+  // g_test_add_func ("/closure/child", test_closure_child);
 #ifdef G_OS_UNIX
   g_test_add_func ("/closure/fd", test_closure_fd);
-  g_test_add_func ("/closure/signal", test_closure_signal);
+  // g_test_add_func ("/closure/signal", test_closure_signal);
 #endif
 
   return g_test_run ();

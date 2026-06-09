@@ -1,5 +1,10 @@
 subdir('performance')
 
+genmarshal_extra_args = []
+if host_system == 'emscripten'
+  genmarshal_extra_args += ['--wasm-compat']
+endif
+
 marshalers_h = custom_target('marshalers_h',
   output : 'marshalers.h',
   input : 'marshalers.list',
@@ -7,6 +12,7 @@ marshalers_h = custom_target('marshalers_h',
     python, glib_genmarshal,
     '--prefix=test',
     '--valist-marshallers',
+    genmarshal_extra_args,
     '--output=@OUTPUT@',
     '--quiet',
     '--header',
@@ -20,6 +26,7 @@ marshalers_c = custom_target('marshalers_c',
     python, glib_genmarshal,
     '--prefix=test',
     '--valist-marshallers',
+    genmarshal_extra_args,
     '--include-header=marshalers.h',
     '--output=@OUTPUT@',
     '--quiet',
@@ -141,7 +148,10 @@ python_tests = {
   },
   'gobject-query.py' : {
     'depends' : gobject_query,
-    'env': {'_G_TEST_PROGRAM_RUNNER_PATH': fs.parent(gobject_query.full_path())},
+    'env': {
+      '_G_TEST_PROGRAM_RUNNER_PATH': fs.parent(gobject_query.full_path()),
+      'G_TEST_EMSCRIPTEN': host_system == 'emscripten' ? '1' : '0',
+    },
     'can_fail' : host_system == 'windows',
   },
   'mkenums.py' : {

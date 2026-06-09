@@ -220,8 +220,14 @@ closure_callback_get (gpointer     cb_data,
   *data = cb_data;
 }
 
+static void
+closure_ref_helper (gpointer data)
+{
+  g_closure_ref (data);
+}
+
 static GSourceCallbackFuncs closure_callback_funcs = {
-  (void (*) (gpointer)) g_closure_ref,
+  closure_ref_helper,
   (void (*) (gpointer)) g_closure_unref,
   closure_callback_get
 };

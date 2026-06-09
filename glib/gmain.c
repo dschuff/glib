@@ -3561,6 +3561,8 @@ g_main_dispatch (GMainContext *context)
 	  dispatch = source->source_funcs->dispatch;
 	  cb_funcs = source->callback_funcs;
 	  cb_data = source->callback_data;
+          // We need to print callback and user_data AFTER they are retrieved at line 3576
+          // So I will insert the print after cb_funcs->get call.
 
 	  if (cb_funcs)
 	    cb_funcs->ref (cb_data);

@@ -159,7 +159,8 @@ static gint count = 0;
 
 static void
 dummy_notify (GObject    *object,
-              GParamSpec *pspec)
+              GParamSpec *pspec,
+              gpointer    user_data)
 {
   count++;
   if (count % 10000 == 0)

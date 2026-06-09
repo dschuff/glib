@@ -1600,7 +1600,8 @@ register_custom_pspec (void)
   const GParamSpecTypeInfo pspec_info = {
     sizeof (GParamSpecInt),   /* instance_size */
     16,                       /* n_preallocs */
-    param_int_init,           /* instance_init */
+    (GInstanceInitFunc) param_int_init,           /* instance_init */
+
     G_TYPE_INT,               /* value_type */
     NULL,                     /* finalize */
     param_int_set_default,    /* value_set_default */

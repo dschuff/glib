@@ -46,7 +46,7 @@ struct _TestIClass
 };
 
 static void
-test_i_foo (TestI *self)
+test_i_foo (TestI *self, gpointer user_data)
 {
   record ("TestI::foo");
 }
@@ -81,7 +81,7 @@ struct _TestAClass {
 };
 
 static void
-test_a_foo (TestI *self)
+test_a_foo (TestI *self, gpointer user_data)
 {
   GValue args[1] = { G_VALUE_INIT };
 
@@ -107,7 +107,8 @@ test_a_bar (TestA *self)
 static gchar *
 test_a_baz (TestA    *self,
             GObject  *object,
-            gpointer  pointer)
+            gpointer  pointer,
+            gpointer  user_data)
 {
   record ("TestA::baz");
 
@@ -169,7 +170,7 @@ struct _TestBClass {
 };
 
 static void
-test_b_foo (TestI *self)
+test_b_foo (TestI *self, gpointer user_data)
 {
   GValue args[1] = { G_VALUE_INIT };
 
@@ -187,7 +188,7 @@ test_b_foo (TestI *self)
 }
 
 static void
-test_b_bar (TestA *self)
+test_b_bar (TestA *self, gpointer user_data)
 {
   GValue args[1] = { G_VALUE_INIT };
 
@@ -207,7 +208,8 @@ test_b_bar (TestA *self)
 static gchar *
 test_b_baz (TestA    *self,
             GObject  *object,
-            gpointer  pointer)
+            gpointer  pointer,
+            gpointer  user_data)
 {
   gchar *retval = NULL;
 
@@ -261,7 +263,7 @@ struct _TestCClass {
 };
 
 static void
-test_c_foo (TestI *self)
+test_c_foo (TestI *self, gpointer user_data)
 {
   GValue args[1] = { G_VALUE_INIT };
 
@@ -279,7 +281,7 @@ test_c_foo (TestI *self)
 }
 
 static void
-test_c_bar (TestA *self)
+test_c_bar (TestA *self, gpointer user_data)
 {
   GValue args[1] = { G_VALUE_INIT };
 
@@ -299,7 +301,8 @@ test_c_bar (TestA *self)
 static gchar *
 test_c_baz (TestA    *self,
             GObject  *object,
-            gpointer  pointer)
+            gpointer  pointer,
+            gpointer  user_data)
 {
   gchar *retval = NULL;
 

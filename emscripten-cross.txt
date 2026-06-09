@@ -14,8 +14,8 @@ endian = 'little'
 
 [properties]
 # We might need to pass some default flags
-c_args = ['-pthread', '-Wno-c2y-extensions', '-Wno-format-pedantic', '-g', '-mreference-types', '-mgc']
-cpp_args = ['-pthread', '-Wno-c2y-extensions', '-Wno-format-pedantic', '-g', '-mreference-types', '-mgc']
+c_args = ['-pthread', '-Wno-c2y-extensions', '-Wno-format-pedantic', '-g', '-mreference-types', '-mgc', '-fwasm-fix-function-bitcasts']
+cpp_args = ['-pthread', '-Wno-c2y-extensions', '-Wno-format-pedantic', '-g', '-mreference-types', '-mgc', '-fwasm-fix-function-bitcasts']
 c_link_args = ['-pthread', '-g', '-mreference-types', '-mgc', '-sALLOW_MEMORY_GROWTH=1', '-sNODERAWFS=1']
 cpp_link_args = ['-pthread', '-g', '-mreference-types', '-mgc', '-sALLOW_MEMORY_GROWTH=1', '-sNODERAWFS=1']
 pkg_config_libdir = []
